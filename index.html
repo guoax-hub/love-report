@@ -126,16 +126,18 @@
         .chart {
             width: 100%;
             height: 400px;
+            min-height: 300px;
         }
         
         .chart-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
         }
         
         .chart-half {
             height: 350px;
+            min-height: 280px;
         }
         
         .comparison {
@@ -536,6 +538,16 @@
             
             .chart-row {
                 grid-template-columns: 1fr;
+            }
+            
+            .chart {
+                height: 300px;
+                min-height: 280px;
+            }
+            
+            .chart-half {
+                height: 280px;
+                min-height: 250px;
             }
             
             .comparison {
@@ -1781,9 +1793,24 @@
         // 延迟初始化词云
         setTimeout(initWordClouds, 500);
         
+        // 页面加载完成后确保图表正确渲染
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                monthlyChart.resize();
+                hourlyChart.resize();
+                weekdayChart.resize();
+                calendarChart2023.resize();
+                calendarChart2024.resize();
+                calendarChart2025.resize();
+                yourNickChart.resize();
+                herNickChart.resize();
+                specialWordsChart.resize();
+                initWordClouds();
+            }, 100);
+        });
+        
         // 响应式
         window.addEventListener('resize', function() {
-            offlineChart.resize();
             monthlyChart.resize();
             hourlyChart.resize();
             weekdayChart.resize();
