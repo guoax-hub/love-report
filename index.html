@@ -94,14 +94,15 @@
         }
         
         .stat-card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+            /* backdrop-filter: blur(20px); Removed for performance */
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: 24px;
             padding: 25px 15px;
             text-align: center;
             box-shadow: 0 10px 30px rgba(255, 182, 193, 0.15);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            will-change: transform;
         }
         
         .stat-card:hover {
@@ -111,8 +112,8 @@
         }
         
         .section {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+            /* backdrop-filter: blur(20px); Removed for performance */
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: 30px;
             padding: 40px;
@@ -774,55 +775,69 @@
             opacity: 0.8;
         }
         
-        .enter-btn {
-            padding: 18px 50px;
-            font-size: 1.4em;
-            background: white;
-            color: #ff9a9e;
-            border: none;
-            border-radius: 50px;
+        .heart-btn {
+            font-size: 80px;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-            transition: all 0.3s ease;
-            font-family: inherit;
-            font-weight: bold;
-            letter-spacing: 2px;
+            animation: pulse 1.5s infinite;
+            transition: transform 0.5s ease, opacity 0.3s ease;
+            user-select: none;
+            margin: 20px auto;
+            display: block;
+            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.6));
+            opacity: 0.7;
+            transform: translateZ(0);
+            will-change: transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
         
-        .enter-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
-            background: #fff0f5;
+        .heart-btn:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 30px rgba(255, 105, 180, 0.8));
+            opacity: 1;
         }
         
-        /* Open State */
-        body.doors-open #landing-page {
-            pointer-events: none;
-        }
-        
-        body.doors-open .door-left {
-            transform: translateX(-100%) rotateY(-15deg) scale(1.05);
-            opacity: 0;
-            transition: transform 2.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 2s ease 0.5s;
-        }
-        
-        body.doors-open .door-right {
-            transform: translateX(100%) rotateY(15deg) scale(1.05);
-            opacity: 0;
-            transition: transform 2.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 2s ease 0.5s;
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
         }
 
-        body.doors-open .door-decoration {
-            transform: scale(2);
+        /* Heart Transition Overlay */
+        #heart-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.1);
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #ff9a9e 0%, #fecfef 100%);
+            border-radius: 50%;
+            z-index: 10000;
             opacity: 0;
-            transition: all 1.5s ease;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
         }
         
-        body.doors-open .door-content {
+        body.transitioning #heart-overlay {
+            animation: heartScale 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 1;
+        }
+
+        body.loaded #heart-overlay {
+            opacity: 0 !important;
+            transition: opacity 0.8s ease-out;
+        }
+        
+        @keyframes heartScale {
+            0% { transform: translate(-50%, -50%) scale(0.1); border-radius: 50%; }
+            100% { transform: translate(-50%, -50%) scale(80); border-radius: 50%; }
+        }
+        
+        body.transitioning #landing-page {
             opacity: 0;
-            transform: scale(1.2);
-            filter: blur(10px);
-            transition: all 1.2s ease;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
         }
 
         /* Floating Hearts Animation */
@@ -853,36 +868,17 @@
             line-height: 1.6;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
-
-        /* Flash Overlay */
-        .flash-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: white;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 10000;
-            transition: opacity 1s ease;
-        }
-        body.doors-open .flash-overlay {
-            animation: flashEffect 2s ease-out forwards;
-        }
-        @keyframes flashEffect {
-            0% { opacity: 0; }
-            40% { opacity: 1; }
-            100% { opacity: 0; }
-        }
         
         .insight-title {
             font-weight: bold;
             color: #e84393;
-            margin-bottom: 8px;
-            display: block;
+            margin-right: 8px;
+            display: inline;
         }
     </style>
 </head>
 <body>
-    <div class="flash-overlay"></div>
+    <div id="heart-overlay"></div>
     <div id="landing-page">
         <div class="door-panel door-left">
             <div class="door-decoration">❤️</div>
@@ -915,7 +911,7 @@
                     "所爱隔山海，山海皆可平"
                 </div>
             </div>
-            <button class="enter-btn" onclick="openDoors()">恋爱99天报告</button>
+            <div class="heart-btn" onclick="startHeartTransition()">💗</div>
         </div>
     </div>
 
@@ -935,9 +931,9 @@
             </p>
         </div>
         
-        <!-- ========== 内容一：工程验收报告 ========== -->
+        <!-- ========== 内容一：阶段运行报告 ========== -->
         <div class="section">
-            <h2>📋 恋爱项目工程验收报告</h2>
+            <h2>📋 恋爱项目99天运行报告</h2>
             <p style="margin-bottom: 20px; color: #666; font-size: 0.95em;">
                 基于从认识到恋爱99天的微信聊天数据分析<br>
                 <span style="font-size: 0.85em; color: #999;">（由于这周要准备面试，聊天数据暂时只更新到11-29）</span>
@@ -979,7 +975,7 @@
                     </tr>
                 </table>
                 <div class="conclusion">
-                    <strong>工程结论：</strong><br>
+                    <strong>运行结论：</strong><br>
                     系统运行极度健康，符合"一辈子"长期部署标准。<br>
                     <span style="color: #00ff88;">>>> 建议永久续期 ✓</span>
                 </div>
@@ -1034,8 +1030,7 @@
             </div>
         </div>
         <div class="insight-box" style="margin-top: 0; margin-bottom: 30px;">
-            <span class="insight-title">💡</span>
-            纸短情长，数据量化不了我们彼此之间的喜欢。
+            <span class="insight-title">💡</span>纸短情长，数据量化不了我们彼此之间的喜欢。
         </div>
         
         <!-- 时间维度 -->
@@ -1048,8 +1043,7 @@
             <h3 style="margin: 30px 0 10px; color: #666;">📆 每周活跃分布</h3>
             <div id="weekdayChart" class="chart-half"></div>
             <div class="insight-box">
-                <span class="insight-title">💡</span>
-                朝朝暮暮，一周我们也就聊七天。
+                <span class="insight-title">💡</span>朝朝暮暮，一周我们也就聊七天。
             </div>
         </div>
         
@@ -1108,8 +1102,7 @@
                 <div id="calendar2025" class="calendar-grid"></div>
             </div>
             <div class="insight-box">
-                <span class="insight-title">💡</span>
-                一日不见，如隔三秋。每一格都是思念。
+                <span class="insight-title">💡</span>一日不见，如隔三秋。每一格都是思念。
             </div>
         </div>
         
@@ -1127,8 +1120,7 @@
                 </div>
             </div>
             <div class="insight-box">
-                <span class="insight-title">💡</span>
-                一声"宝宝"，胜过千言万语。
+                <span class="insight-title">💡</span>一声"宝宝"，胜过千言万语。
             </div>
         </div>
         
@@ -1137,8 +1129,7 @@
             <h2>🍬 以后也要继续甜</h2>
             <div id="specialWordsChart" class="chart"></div>
             <div class="insight-box">
-                <span class="insight-title">💡</span>
-                字里行间，全是你。
+                <span class="insight-title">💡</span>字里行间，全是你。
             </div>
         </div>
         
@@ -1166,8 +1157,7 @@
                 </div>
             </div>
             <div class="insight-box">
-                <span class="insight-title">💡</span>
-                满屏琐碎，皆是爱意。
+                <span class="insight-title">💡</span>满屏琐碎，都是爱的碎碎念。
             </div>
         </div>
         
@@ -1616,7 +1606,6 @@
         <!-- 页脚 -->
         <div class="footer">
             <p>💕 愿我们的故事，永远甜蜜 💕</p>
-            <p style="margin-top: 10px; font-size: 0.9em;">生成时间: 2025-11-29 18:27:41</p>
         </div>
     </div>
     
@@ -1944,14 +1933,14 @@
             xAxis: { type: 'value', axisLabel: { fontSize: 10, color: '#888' }, splitLine: { lineStyle: { type: 'dashed', color: '#eee' } } },
             yAxis: {
                 type: 'category',
-                data: ["猪", "seven", "宝贝", "女朋友", "老婆", "斯文", "bb", "师姐", "亲亲", "宝宝", "宝"],
+                data: ["猪", "seven", "宝贝", "老婆", "斯文", "bb", "师姐", "宝宝", "宝"],
                 axisLabel: { fontSize: 11, color: '#666', width: 60, overflow: 'truncate' },
                 axisLine: { show: false },
                 axisTick: { show: false }
             },
             series: [{
                 type: 'bar',
-                data: [46, 50, 56, 78, 122, 174, 282, 294, 414, 1283, 3093],
+                data: [46, 50, 56, 122, 174, 282, 294, 1283, 3093],
                 itemStyle: {
                     borderRadius: [0, 10, 10, 0],
                     color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
@@ -1971,14 +1960,14 @@
             xAxis: { type: 'value', axisLabel: { fontSize: 10, color: '#888' }, splitLine: { lineStyle: { type: 'dashed', color: '#eee' } } },
             yAxis: {
                 type: 'category',
-                data: ["老公", "哥哥", "乖", "猪", "男朋友", "bb", "翱翔", "亲亲", "宝宝", "宝"],
+                data: ["老公", "哥哥", "乖", "猪", "bb", "翱翔", "宝宝", "宝"],
                 axisLabel: { fontSize: 11, color: '#666', width: 60, overflow: 'truncate' },
                 axisLine: { show: false },
                 axisTick: { show: false }
             },
             series: [{
                 type: 'bar',
-                data: [26, 41, 47, 74, 75, 305, 371, 379, 1207, 3030],
+                data: [26, 41, 47, 74, 305, 371, 1207, 3030],
                 itemStyle: {
                     borderRadius: [0, 10, 10, 0],
                     color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
@@ -2041,9 +2030,10 @@
             var canvasSize = containerWidth;
             
             var isMobile = window.innerWidth <= 768;
-            var fontMax = isMobile ? 24 : 40;
-            var fontMin = isMobile ? 8 : 10;
-            var gridSize = isMobile ? 2 : 3;
+            // 调整字体大小和网格，让词云更密集
+            var fontMax = isMobile ? 20 : 30; 
+            var fontMin = isMobile ? 6 : 8;
+            var gridSize = isMobile ? 2 : 2;
             
             yourCanvas.width = canvasSize;
             yourCanvas.height = canvasSize;
@@ -2142,12 +2132,18 @@
             initWordClouds();
         });
 
-        // ===== 新增功能：开门动画与日期计算 =====
-        function openDoors() {
-            document.body.classList.add('doors-open');
+        // ===== 新增功能：爱心转场与日期计算 =====
+        function startHeartTransition() {
+            document.body.classList.add('transitioning');
             setTimeout(() => {
                 document.getElementById('landing-page').style.display = 'none';
-            }, 2000); // Wait for transition to finish
+                document.body.classList.add('loaded');
+                setTimeout(() => {
+                    document.getElementById('heart-overlay').style.display = 'none';
+                    document.body.classList.remove('transitioning');
+                    document.body.classList.remove('loaded');
+                }, 800);
+            }, 500); 
         }
 
         function updateDaysCounter() {
