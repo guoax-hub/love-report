@@ -95,14 +95,18 @@
         
         .stat-card {
             background: rgba(255, 255, 255, 0.95);
-            /* backdrop-filter: blur(20px); Removed for performance */
             border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: 24px;
             padding: 25px 15px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(255, 182, 193, 0.15);
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
-            will-change: transform;
+            box-shadow: 0 5px 15px rgba(255, 182, 193, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.2);
+            border-color: #fff;
         }
         
         .stat-card:hover {
@@ -776,51 +780,73 @@
         }
         
         .heart-btn {
-            font-size: 80px;
-            cursor: pointer;
-            animation: pulse 1.5s infinite;
-            transition: transform 0.5s ease, opacity 0.3s ease;
-            user-select: none;
+            position: relative;
+            width: 160px;
+            height: 160px;
             margin: 20px auto;
-            display: block;
-            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.6));
-            opacity: 0.7;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: transparent;
             transform: translateZ(0);
-            will-change: transform;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .heart-svg {
+            animation: pulse 1.5s infinite ease-in-out;
         }
         
-        .heart-btn:hover {
-            transform: scale(1.2);
-            filter: drop-shadow(0 0 30px rgba(255, 105, 180, 0.8));
-            opacity: 1;
+        .heart-btn:hover .heart-svg {
+            transform: scale(1.1);
         }
-        
+
+        /* 装饰星星 - 金黄色四角星 */
+        .sparkle {
+            position: absolute;
+            color: #FFD700;
+            font-size: 38px;
+            z-index: 4;
+        }
+        .sparkle-1 {
+            top: -20px;
+            right: -5px;
+            animation: sparkle-twinkle 1.2s infinite ease-in-out;
+        }
+        .sparkle-2 {
+            bottom: -5px;
+            left: -15px;
+            animation: sparkle-twinkle 1.2s infinite ease-in-out 0.6s;
+        }
+
         @keyframes pulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.15); }
+            50% { transform: scale(1.08); }
             100% { transform: scale(1); }
+        }
+
+        @keyframes sparkle-twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
         }
 
         /* Heart Transition Overlay */
         #heart-overlay {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.1);
-            width: 100px;
-            height: 100px;
-            background: radial-gradient(circle, #ff9a9e 0%, #fecfef 100%);
-            border-radius: 50%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #ff9a9e 0%, #fecfef 100%);
             z-index: 10000;
             opacity: 0;
             pointer-events: none;
+            clip-path: circle(0% at 50% 50%);
             transition: opacity 0.3s ease;
         }
         
         body.transitioning #heart-overlay {
-            animation: heartScale 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            animation: heartExpand 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
             opacity: 1;
         }
 
@@ -829,9 +855,9 @@
             transition: opacity 0.8s ease-out;
         }
         
-        @keyframes heartScale {
-            0% { transform: translate(-50%, -50%) scale(0.1); border-radius: 50%; }
-            100% { transform: translate(-50%, -50%) scale(80); border-radius: 50%; }
+        @keyframes heartExpand {
+            0% { clip-path: circle(0% at 50% 50%); }
+            100% { clip-path: circle(150% at 50% 50%); }
         }
         
         body.transitioning #landing-page {
@@ -911,7 +937,19 @@
                     "所爱隔山海，山海皆可平"
                 </div>
             </div>
-            <div class="heart-btn" onclick="startHeartTransition()">💗</div>
+            <div class="heart-btn" onclick="startHeartTransition()">
+                <svg class="heart-svg" viewBox="0 0 100 100" width="150" height="150">
+                    <!-- 外层粉色填充爱心 - 颜色加深 -->
+                    <path d="M50 88 C15 58, 0 35, 22 18 C35 8, 50 22, 50 22 C50 22, 65 8, 78 18 C100 35, 85 58, 50 88 Z" fill="#F8A5B8" />
+                    <!-- 内层玫红色边框爱心 - 更大更粗 -->
+                    <path d="M50 78 C22 53, 10 38, 28 24 C38 16, 50 28, 50 28 C50 28, 62 16, 72 24 C90 38, 78 53, 50 78 Z" fill="none" stroke="#E8547C" stroke-width="3.5" />
+                    <!-- LOVE 文字 -->
+                    <text x="50" y="52" text-anchor="middle" fill="#E8547C" font-size="14" font-weight="bold" font-family="Comic Sans MS, cursive">LOVE</text>
+                </svg>
+                <!-- 装饰星星 - 更大，调整位置 -->
+                <span class="sparkle sparkle-1">✦</span>
+                <span class="sparkle sparkle-2">✦</span>
+            </div>
         </div>
     </div>
 
